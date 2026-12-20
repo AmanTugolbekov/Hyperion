@@ -94,6 +94,12 @@ aircraft. The ground station is never tested against it — see
 or fly it in a browser at
 <https://amantugolbekov.github.io/Hyperion_drone_simulator/>.
 
+The two do, however, have to agree about what a stick position means, and for
+a while they did not: the trainer softened the sticks and the ground station
+did not, so a pilot trained on gentler controls than the aircraft has. The
+simulator now carries an "As the aircraft" preset, and proves the match against
+the same test vectors as the app.
+
 The protocol that commercial drone speaks was recovered by reading its own
 application, not guessed, and verified against live traffic. The write-up is in
 [docs/PROTOCOL.md](docs/PROTOCOL.md); it doubles as a worked example of how to
@@ -108,10 +114,18 @@ the gripper, when it exists, mounts to a frame we control.
 ## What is still ahead
 
 - Flight controller firmware, and the gripper servo control alongside it
+- **Deciding how the gripper is commanded at all.** The protocol used to say
+  "extend the flags byte"; it turns out there is no room — every bit of the
+  Legacy flags byte is taken, and the one that looks free already means
+  something on a sibling board. The two real options are written up in §10 of
+  the protocol, and the choice blocks the gripper firmware
 - Mechanical design of the gripper and its mounting
 - Printing and flying the E88 airframe — it is modelled and checked, but no
   part of it has been printed yet
-- Telemetry decoding, so battery and altitude reach the pilot
+- Telemetry *from the aircraft*. The ground station already reads battery and
+  altitude out of a long reply and shows them; the reference board simply
+  never sends one. Hyperion's firmware should, in the layout of §8.1, and the
+  indicator appears with no change to the app
 - Autonomy: object detection and assisted positioning over a target
 - Feeding real telemetry into the simulator, so training matches the aircraft
 
