@@ -1,0 +1,31 @@
+name: protocol
+
+# The protocol is the contract between four repositories. This runs its
+# executable half on every change, so a frame format cannot drift silently.
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Reference codec matches its test vectors
+        run: python3 reference/test_frame.py
+
+      - name: Test vectors are up to date
+        # Catches the easy mistake: frame.py edited, vectors.json not
+        # regenerated, so every dependent repository keeps testing against the
+        # old format and passing.
+        run: |
+          python3 reference/generate_vectors.py
+          git diff --exit-code -- reference/vectors.json \
+            || { echo "::error::reference/vectors.json is stale — run python3 reference/generate_vectors.py and commit the result"; exit 1; }

@@ -9,6 +9,7 @@ Dependency-free and deliberately dull: no classes where a function will do, no
 I/O, no third-party imports. It is a specification, not a library.
 """
 
+import math
 from enum import Enum
 
 # --- Timing, from docs/PROTOCOL.md section 6 -------------------------------
@@ -38,13 +39,31 @@ AXIS_NEUTRAL = 128
 AXIS_MAX = 255
 
 
+def _round_half_away_from_zero(value):
+    """Rounds .5 away from zero, the way Dart's num.round() does.
+
+    Python's built-in round() breaks ties to the nearest even number, so
+    round(64.5) is 64 where Dart's (64.5).round() is 65. That one-count
+    difference is invisible in a drone's flight and completely visible in a
+    frame comparison, and it is exactly what these vectors exist to catch: the
+    first run of the ground station against them disagreed on two stick
+    positions out of twelve, both of them exact halves.
+
+    The ground station's rounding is the one that has flown, so it is the one
+    specified here.
+    """
+    if value < 0:
+        return -int(math.floor(-value + 0.5))
+    return int(math.floor(value + 0.5))
+
+
 def encode_axis(value, trim=0.0):
     """Maps a -1..1 stick position to the 1..255 wire value.
 
     0 is never transmitted: see docs/PROTOCOL.md section 2.2.
     """
     scaled = max(-1.0, min(1.0, value + trim)) * 127 + AXIS_NEUTRAL
-    return max(AXIS_MIN, min(AXIS_MAX, round(scaled)))
+    return max(AXIS_MIN, min(AXIS_MAX, _round_half_away_from_zero(scaled)))
 
 
 def encode_throttle(value):
@@ -53,7 +72,9 @@ def encode_throttle(value):
     Throttle is one-sided on the wire even where the stick springs back to
     centre; 0.5 encodes as 128, which means "hold altitude".
     """
-    return max(AXIS_MIN, min(AXIS_MAX, round(max(0.0, min(1.0, value)) * 254) + 1))
+    clamped = max(0.0, min(1.0, value))
+    return max(AXIS_MIN,
+               min(AXIS_MAX, _round_half_away_from_zero(clamped * 254) + 1))
 
 
 # --- Dialects --------------------------------------------------------------
