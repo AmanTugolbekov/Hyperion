@@ -25,7 +25,7 @@ airframe can be developed and reviewed independently.
 |---|---|---|
 | [Hyperion_drone_controller_app](https://github.com/AmanTugolbekov/Hyperion_drone_controller_app) | Flutter ground station: FPV video, sticks, telemetry | **Flying** — control and camera verified on hardware |
 | [Hyperion_drone_firmware](https://github.com/AmanTugolbekov/Hyperion_drone_firmware) | Flight controller and gripper firmware | Planned — not started |
-| [Hyperion_drone_hardware](https://github.com/AmanTugolbekov/Hyperion_drone_hardware) | Airframe, gripper, electronics, BOM | In progress — frame models published |
+| [Hyperion_drone_hardware](https://github.com/AmanTugolbekov/Hyperion_drone_hardware) | Airframe, gripper, electronics, BOM | In progress — E88 airframe measured and modelled |
 | **Hyperion** (this one) | System overview, protocol specification | — |
 
 ## How the parts fit together
@@ -59,10 +59,18 @@ application, not guessed, and verified against live traffic. The write-up is in
 [docs/PROTOCOL.md](docs/PROTOCOL.md); it doubles as a worked example of how to
 approach an undocumented aircraft.
 
+The airframe work now targets the same E88. Its replacement frame is designed
+and prints, with every dimension measured on the aircraft rather than estimated
+— see [the hardware repository](https://github.com/AmanTugolbekov/Hyperion_drone_hardware).
+That makes the E88 less of a stand-in and more of the first Hyperion airframe:
+the gripper, when it exists, mounts to a frame we control.
+
 ## What is still ahead
 
 - Flight controller firmware, and the gripper servo control alongside it
 - Mechanical design of the gripper and its mounting
+- Printing and flying the E88 airframe — it is modelled and checked, but no
+  part of it has been printed yet
 - Telemetry decoding, so battery and altitude reach the pilot
 - Autonomy: object detection and assisted positioning over a target
 
