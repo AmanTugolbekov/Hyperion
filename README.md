@@ -27,7 +27,7 @@ airframe can be developed and reviewed independently.
 | [Hyperion_drone_firmware](https://github.com/AmanTugolbekov/Hyperion_drone_firmware) | Flight controller and gripper firmware | Planned — not started |
 | [Hyperion_drone_hardware](https://github.com/AmanTugolbekov/Hyperion_drone_hardware) | Airframe, gripper, electronics, BOM | In progress — E88 airframe measured and modelled |
 | [Hyperion_drone_simulator](https://github.com/AmanTugolbekov/Hyperion_drone_simulator) | Browser flight trainer, flown with Arduino joysticks | Working — trainer flies, controller verified on hardware |
-| **Hyperion** (this one) | System overview, protocol specification | — |
+| **Hyperion** (this one) | System overview, protocol specification, reference codec | — |
 
 ## How the parts fit together
 
@@ -39,13 +39,44 @@ airframe can be developed and reviewed independently.
 │  sticks ─────────┼──commands─>│  gripper         │
 │  video  <────────┼──RTSP──────┤  camera          │
 │  telemetry <─────┼──UDP───────┤  sensors         │
-└──────────────────┘            └──────────────────┘
+└────────┬─────────┘            └─────────┬────────┘
+         │                                │
+         └──────── docs/PROTOCOL.md ──────┘
+                   reference/vectors.json
+                   both sides test against it
+
+┌──────────────────┐
+│    Simulator     │  same stick layout and feel, no aircraft at risk
+│    (browser)     │  trains the pilot, never the software
+└──────────────────┘
 ```
 
 The phone and the aircraft share no code. They agree only on a wire protocol,
 which is written down in [docs/PROTOCOL.md](docs/PROTOCOL.md). That document is
 the contract between the controller repository and the firmware repository: if
 the firmware honours it, the existing app flies the aircraft unchanged.
+
+### The contract is testable, not just written down
+
+Prose makes a poor contract — two people can read "XOR of bytes 2 through 6"
+and write two different checksums, and neither finds out until an aircraft
+ignores a pilot. So the protocol ships with an executable copy of itself in
+[`reference/`](reference/): an encoder, a decoder, and `vectors.json`, a set of
+test vectors generated from them.
+
+```bash
+python3 reference/test_frame.py
+```
+
+The ground station keeps a copy of those vectors and asserts its own encoder
+reproduces every frame in them. The firmware will have to pass the same ones.
+Two implementations that both pass agree with each other by construction,
+without either having read the other's code.
+
+The protocol is versioned (**1.0**), and `docs/PROTOCOL.md` carries a changelog.
+A breaking change means a version bump and regenerated vectors, which the
+dependent repositories then have to adopt deliberately — rather than finding
+out in the air.
 
 ## Current state
 
