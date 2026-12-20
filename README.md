@@ -26,6 +26,7 @@ airframe can be developed and reviewed independently.
 | [Hyperion_drone_controller_app](https://github.com/AmanTugolbekov/Hyperion_drone_controller_app) | Flutter ground station: FPV video, sticks, telemetry | **Flying** — control and camera verified on hardware |
 | [Hyperion_drone_firmware](https://github.com/AmanTugolbekov/Hyperion_drone_firmware) | Flight controller and gripper firmware | Planned — not started |
 | [Hyperion_drone_hardware](https://github.com/AmanTugolbekov/Hyperion_drone_hardware) | Airframe, gripper, electronics, BOM | In progress — E88 airframe measured and modelled |
+| [Hyperion_drone_simulator](https://github.com/AmanTugolbekov/Hyperion_drone_simulator) | Browser flight trainer, flown with Arduino joysticks | Working — trainer flies, controller verified on hardware |
 | **Hyperion** (this one) | System overview, protocol specification | — |
 
 ## How the parts fit together
@@ -54,6 +55,12 @@ being built. This is deliberate: it keeps the app honest about real radio
 conditions — dropped packets, a silent aircraft, a camera that streams sideways
 — instead of against a simulator that always behaves.
 
+There is a simulator in the project, but it trains the pilot rather than the
+software: a browser quadcopter flown with two analogue sticks on an Arduino, so
+a beginner can learn the stick layout, hovering and landing without risking the
+aircraft. The ground station is never tested against it — see
+[the simulator repository](https://github.com/AmanTugolbekov/Hyperion_drone_simulator).
+
 The protocol that commercial drone speaks was recovered by reading its own
 application, not guessed, and verified against live traffic. The write-up is in
 [docs/PROTOCOL.md](docs/PROTOCOL.md); it doubles as a worked example of how to
@@ -73,6 +80,7 @@ the gripper, when it exists, mounts to a frame we control.
   part of it has been printed yet
 - Telemetry decoding, so battery and altitude reach the pilot
 - Autonomy: object detection and assisted positioning over a target
+- Feeding real telemetry into the simulator, so training matches the aircraft
 
 ## License
 
