@@ -59,7 +59,9 @@ There is a simulator in the project, but it trains the pilot rather than the
 software: a browser quadcopter flown with two analogue sticks on an Arduino, so
 a beginner can learn the stick layout, hovering and landing without risking the
 aircraft. The ground station is never tested against it — see
-[the simulator repository](https://github.com/AmanTugolbekov/Hyperion_drone_simulator).
+[the simulator repository](https://github.com/AmanTugolbekov/Hyperion_drone_simulator),
+or fly it in a browser at
+<https://amantugolbekov.github.io/Hyperion_drone_simulator/>.
 
 The protocol that commercial drone speaks was recovered by reading its own
 application, not guessed, and verified against live traffic. The write-up is in
