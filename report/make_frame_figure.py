@@ -70,15 +70,33 @@ for i, (offset, field, value, note, fill) in enumerate(BYTES):
     ax.text(X_NOTE, mid, note, ha='left', va='center', fontsize=BODY_PT,
             color='#1A1A1A', family='serif')
 
-# The span the checksum covers.
-y_top = TOP - 2 * ROW_H
-y_bot = TOP - 7 * ROW_H
-ax.plot([X_OFF + 6.4, X_OFF + 8.2, X_OFF + 8.2, X_OFF + 6.4],
+# The span the checksum covers. The bracket runs down the gutter between
+# the byte numbers and the rows, not over them, and the arrow leaves its
+# bottom end: starting it from the middle of the span made it look as
+# though the checksum began at byte 5.
+def row_bounds(offset):
+    """Bottom and top of the row for this byte offset."""
+    index = next(i for i, b in enumerate(BYTES) if b[0] == offset)
+    return TOP - (index + 1) * ROW_H, TOP - index * ROW_H
+
+
+ROWS_LEFT = X_FIELD - 1.0
+BRACKET_X = ROWS_LEFT - 2.4
+TICK_X = ROWS_LEFT - 0.4
+
+y_top = row_bounds(2)[1]
+y_bot = row_bounds(6)[0]
+target = sum(row_bounds(7)) / 2
+assert BRACKET_X < ROWS_LEFT and TICK_X < ROWS_LEFT, 'bracket overlaps rows'
+assert y_top > y_bot > target, 'bracket does not run from byte 2 to byte 6'
+
+ax.plot([TICK_X, BRACKET_X, BRACKET_X, TICK_X],
         [y_top, y_top, y_bot, y_bot], color=CRIMSON, linewidth=1.1)
-ax.annotate('', xy=(X_OFF + 6.4, TOP - 7.5 * ROW_H),
-            xytext=(X_OFF + 8.2, (y_top + y_bot) / 2),
+ax.plot([BRACKET_X, BRACKET_X], [y_bot, target], color=CRIMSON,
+        linewidth=1.1)
+ax.annotate('', xy=(ROWS_LEFT - 0.2, target), xytext=(BRACKET_X, target),
             arrowprops=dict(arrowstyle='-|>', color=CRIMSON, linewidth=1.1,
-                            connectionstyle='arc3,rad=-0.35'))
+                            shrinkA=0, shrinkB=0))
 
 ax.text(X_FIELD - 1.0, -0.4,
         'Sent to UDP port 7099 every 40 ms, moving sticks or not.',
