@@ -240,7 +240,8 @@ REQUIREMENTS = [
      'Trainer output encodes to the same wire values on the aircraft preset; '
      'T-06'),
     ('NFR-05',
-     'A usable control range for the intended short-distance transport task',
+     'A usable control range, flying from the application over the '
+     'aircraft\u2019s Wi-Fi, for the intended short-distance transport task',
      'Distance in metres at which control or video is lost; T-07'),
 ]
 
@@ -327,14 +328,19 @@ CH4_HARDWARE = [
     "model and is a trap for any client that selects its protocol by network "
     "name.",
 
-    "Two different ranges are quoted for aircraft of this family, and only "
-    "one of them bears on this project. The longer figure belongs to the "
-    "radio in the handset that ships with the aircraft, which this system "
-    "does not use at all. Everything here travels over the aircraft\u2019s own "
-    "Wi-Fi: the control frames, the video and the replies. Sellers put that "
-    "Wi-Fi link at 30 to 50 m for live video, some list 100 m, and at least "
-    "one advertises 1 km; the instruction manual gives 40 to 50 m (KBDFA, "
-    "no date).",
+    "Two different ranges are quoted for aircraft of this family, and they "
+    "describe two different ways of flying it. The longer figure is for the "
+    "handset that ships in the box, which has a radio of its own; this "
+    "project does not use that handset, and nothing in this report applies "
+    "to it. Every figure below is for the other case, which is the one this "
+    "system is in: a phone joined to the aircraft\u2019s own Wi-Fi access point "
+    "and flying it from the application. On that link the phone carries the "
+    "control frames, the video and the replies, so the Wi-Fi reach is the "
+    "whole reach of the system.",
+
+    "For flying from the application, sellers put the Wi-Fi link at 30 to "
+    "50 m for live video, some list 100 m, and at least one advertises "
+    "1 km; the instruction manual gives 40 to 50 m (KBDFA, no date).",
 
     "These figures disagree by more than a factor of twenty, none states "
     "the conditions it was obtained under, and none comes from a source "
@@ -615,9 +621,10 @@ TEST_PLAN = [
      'and compare with the shared vectors',
      'Trainer output reproduces the ground station\u2019s wire values'),
     ('T-07', 'NFR-05',
-     'Fly the aircraft away from the operator until control or video is '
-     'lost, and measure the distance',
-     'Distance in metres at which the link fails'),
+     'With the phone joined to the aircraft\u2019s Wi-Fi and flying from the '
+     'application, not from the bundled handset, fly away from the operator '
+     'until control or video is lost and measure the distance',
+     'Distance in metres at which the Wi-Fi link fails'),
     ('T-08', 'O-05',
      'Fly the replacement airframe carrying the donor electronics under the '
      'ground station',
@@ -665,9 +672,9 @@ TEST_RESULTS = [
      'vectors.',
      'E-05', 'Pass'),
     ('T-07',
-     'Not performed. No range measurement was made. Published figures for '
-     'this model disagree by more than a factor of twenty (section 4.2) and '
-     'cannot stand in for one.',
+     'Not performed. No range measurement was made. The published figures '
+     'for flying this model from an application disagree by more than a '
+     'factor of twenty (section 4.2) and cannot stand in for one.',
      '-', 'Not tested'),
     ('T-08',
      'Not performed. The airframe was assembled with the donor electronics '
