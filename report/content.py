@@ -965,7 +965,7 @@ EVIDENCE_LOG = [
 
 APPENDIX_B2 = [
     "Figure 7 is the still captured through the application from the "
-    "aircraft\u2019s camera, reproduced at its original size. Its resolution is "
+    "aircraft\u2019s camera. Its resolution is "
     "the evidence for T-04: 320 x 240 pixels is the camera resolution "
     "recorded in the protocol specification, which confirms that the image "
     "reaching the saved file comes from the aircraft and is not rescaled by "

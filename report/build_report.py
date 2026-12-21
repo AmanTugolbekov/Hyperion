@@ -67,7 +67,7 @@ FIGURES = [
     (6, 'The control-frame encoder from the ground station',
         'fig_code_listing.png', 14.0),
     (7, 'Still captured through the application from the aircraft camera, '
-        '320 x 240 px (T-04)', 'fig_camera_capture.jpg', 8.47),
+        '320 x 240 px (T-04)', 'fig_camera_capture.jpg', 6.77),
     (8, 'The cardboard airframe during construction',
         'fig_build_video_still.jpg', 7.0),
     (9, 'The flight trainer driven by the Arduino stick controller',
@@ -136,6 +136,31 @@ def figure(doc, number, keep_with_next=False):
     cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
     cap.paragraph_format.keep_with_next = keep_with_next
     cap.add_run(S.plain(f'Figure {num}. {caption}'))
+
+
+def figure_row(doc, numbers, width_cm):
+    """Places several figures side by side, each with its own caption.
+
+    Two tall photographs stacked would take a page each, which makes the
+    reader hunt for the one the text refers to. A borderless one-row table
+    keeps them together on the line.
+    """
+    t = doc.add_table(rows=1, cols=len(numbers))
+    t.autofit = False
+    for cell, number in zip(t.rows[0].cells, numbers):
+        num, caption, filename, _w = next(
+            f for f in FIGURES if f[0] == number)
+        cell.width = Cm(width_cm + 0.6)
+        pic = cell.paragraphs[0]
+        pic.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        pic.paragraph_format.space_after = Pt(0)
+        pic.add_run().add_picture(os.path.join(FIG, filename),
+                                  width=Cm(width_cm))
+        cap = cell.add_paragraph(style='RCaption')
+        cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        cap.add_run(S.plain(f'Figure {num}. {caption}'))
+    doc.add_paragraph(style='RBody')
+    return t
 
 
 def table(doc, number, header, rows, widths):
@@ -423,10 +448,12 @@ def build():
     table(doc, 7, ['ID', 'Supports', 'Location', 'What it records'],
           C.EVIDENCE_LOG, [1.3, 2.6, 5.1, 7.0])
     h2(doc, 'B.2 Figures')
-    body(doc, C.APPENDIX_B2)
+    # The three figures and the paragraphs that refer to them are held
+    # together, so the reader does not have to turn pages to find one.
+    for text in C.APPENDIX_B2:
+        para(doc, text).paragraph_format.keep_with_next = True
     figure(doc, 7)
-    figure(doc, 8, keep_with_next=True)
-    figure(doc, 9)
+    figure_row(doc, (8, 9), 6.0)
 
     doc.save(OUT)
     return OUT
