@@ -510,9 +510,18 @@ CH6_BUILD = [
     "configuration and reproduction procedure is in Appendix A.2.",
 ]
 
+CH6_LOGIC_BEFORE = [
+    "Everything the ground station sends the aircraft goes in the nine bytes "
+    "set out in Figure 6. Five of them carry the pilot: four stick axes and "
+    "a byte of command bits. Two mark the start of a frame and one marks its "
+    "end, so a receiver can find a frame in a stream it joined midway. The "
+    "remaining byte is a checksum over the five that change, which is the "
+    "only protection the frame has against a corrupted packet being flown.",
+]
+
 CH6_LOGIC = [
-    "The encoder for the control frame the aircraft accepts is reproduced in "
-    "Figure 6, from lib/protocol/e88_frame.dart in the ground station. It "
+    "The encoder for that frame is reproduced in "
+    "Figure 7, from lib/protocol/e88_frame.dart in the ground station. It "
     "takes the four axis values and the command flags, computes the "
     "checksum over bytes 2 to 6 and returns the nine bytes that go onto the "
     "wire. It has no Flutter dependency, which is what allows it to be "
@@ -724,7 +733,15 @@ CH8_FINDINGS = [
     "from published notes had failed. Reading the software that already "
     "speaks a protocol proved more reliable than any second-hand "
     "description of it, and the specification records how it was determined "
-    "for that reason.",
+    "for that reason. The published studies of these aircraft reach their "
+    "findings the same way: Schiller et al. (2023) recover a link by "
+    "analysing the manufacturer's own software and hardware rather than by "
+    "inference, and Gordon et al. (2019) work directly against the aircraft "
+    "in front of them. What differs is the purpose. Those studies read a "
+    "protocol in order to report what is wrong with it; this project "
+    "published the interface so that something could be built on it, which "
+    "is why the specification here ships with a codec and test vectors "
+    "rather than with a list of weaknesses.",
 
     "Treating the specification as executable paid for itself immediately. "
     "The first run of the shared vectors exposed a rounding difference "
@@ -743,7 +760,13 @@ CH8_FINDINGS = [
     "left. Two alternatives are recorded in the specification - extending "
     "the frame with a length marker, as one dialect already does, or a "
     "separate command channel - and the first is preferred because it keeps "
-    "one dead-man switch to reason about.",
+    "one dead-man switch to reason about. The published gripper work does "
+    "not face this question at all. Hingston et al. (2020), and the "
+    "mechanisms surveyed by Saunders, Saeedi and Li (2024) and by Meng et "
+    "al. (2022), are mounted on aircraft whose command set their designers "
+    "own, so a new actuator is a new message. On a donor aircraft the "
+    "mechanical design is the easy half; the command to drive it is the "
+    "part that has to be invented.",
 
     "A second trade-off concerns the donor aircraft's silence. Because the "
     "board reports no battery level, the honest choice was to show nothing "
@@ -753,10 +776,13 @@ CH8_FINDINGS = [
     "signal-strength indicator that three protocol implementations had been "
     "reporting as a fixed full-strength value whatever the link was doing.",
 
-    "The evaluation has clear limits. Flight results rest on team "
+    "The evaluation has clear limits, and they are sharper than those of "
+    "the published work this report draws on. Flight results rest on team "
     "observation without logs, so they establish that a control acted but "
     "not how consistently; a single flight and twenty flights would have "
-    "produced the same entry in Table 5. Latency was judged by eye. The "
+    "produced the same entry in Table 5. Schiller et al. (2023) report what "
+    "they found as counts, under stated conditions; nothing here is counted "
+    "that way except the protocol checks. Latency was judged by eye. The "
     "control range was never measured, which matters because the intended "
     "task is transport over a distance and no distance was established. All "
     "flying was done indoors with one aircraft and one phone model, so "
@@ -964,16 +990,16 @@ EVIDENCE_LOG = [
 ]
 
 APPENDIX_B2 = [
-    "Figure 7 is the still captured through the application from the "
+    "Figure 8 is the still captured through the application from the "
     "aircraft\u2019s camera. Its resolution is "
     "the evidence for T-04: 320 x 240 pixels is the camera resolution "
     "recorded in the protocol specification, which confirms that the image "
     "reaching the saved file comes from the aircraft and is not rescaled by "
     "the application.",
 
-    "Figure 8 is taken from the recording of the airframe being built and "
+    "Figure 9 is taken from the recording of the airframe being built and "
     "shows the cardboard structure before the donor electronics were fitted "
-    "(E-03). Figure 9 is taken from the recording of the flight trainer in "
+    "(E-03). Figure 10 is taken from the recording of the flight trainer in "
     "use and shows the Arduino stick controller driving it (E-06).",
 ]
 

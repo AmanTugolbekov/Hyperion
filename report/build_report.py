@@ -64,14 +64,16 @@ FIGURES = [
         'fig_assembly_bench.jpg', 8.6),
     (4, 'The ground station flight screen', 'fig_app_flight_screen.jpg', 15.0),
     (5, 'The browser flight trainer', 'fig_simulator.jpg', 13.5),
-    (6, 'The control-frame encoder from the ground station',
+    (6, 'The nine bytes of a control frame',
+        'fig_frame_layout.png', 14.5),
+    (7, 'The control-frame encoder from the ground station',
         'fig_code_listing.png', 14.0),
-    (7, 'Still captured through the application from the aircraft camera, '
+    (8, 'Still captured through the application from the aircraft camera, '
         '320 x 240 px (T-04)', 'fig_camera_capture.jpg', 6.77),
-    (8, 'The cardboard airframe during construction',
+    (9, 'The cardboard airframe during construction',
         'fig_build_video_still.jpg', 7.0),
-    (9, 'The flight trainer driven by the Arduino stick controller',
-        'fig_sim_video_still.jpg', 7.0),
+    (10, 'The flight trainer driven by the Arduino stick controller',
+         'fig_sim_video_still.jpg', 7.0),
 ]
 
 TABLES = [
@@ -374,8 +376,10 @@ def build():
     h2(doc, '6.2 Build and Integration')
     body(doc, C.CH6_BUILD)
     h2(doc, '6.3 Core Logic')
-    body(doc, C.CH6_LOGIC)
+    body(doc, C.CH6_LOGIC_BEFORE)
     figure(doc, 6)
+    body(doc, C.CH6_LOGIC)
+    figure(doc, 7)
     body(doc, C.CH6_LOGIC_AFTER)
 
     # 7
@@ -452,8 +456,8 @@ def build():
     # together, so the reader does not have to turn pages to find one.
     for text in C.APPENDIX_B2:
         para(doc, text).paragraph_format.keep_with_next = True
-    figure(doc, 7)
-    figure_row(doc, (8, 9), 6.0)
+    figure(doc, 8)
+    figure_row(doc, (9, 10), 6.0)
 
     doc.save(OUT)
     return OUT
