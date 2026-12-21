@@ -10,7 +10,7 @@ CRIMSON = '#C70017'
 GREY = '#5A5A5A'
 LIGHT = '#F2F4F8'
 
-fig, ax = plt.subplots(figsize=(9.2, 5.0), dpi=200)
+fig, ax = plt.subplots(figsize=(9.2, 5.0), dpi=400)
 ax.set_xlim(0, 100)
 ax.set_ylim(-1, 56)
 ax.axis('off')
@@ -75,6 +75,6 @@ ax.text(33, 3.5, 'separate: trains the pilot, never connected to the aircraft',
         ha='left', va='center', fontsize=8.2, color=GREY, family='serif',
         style='italic')
 
-fig.savefig('figures/fig_architecture.png', bbox_inches='tight',
+fig.savefig('figures/fig_architecture.png', bbox_inches='tight', dpi=400,
             facecolor='white')
 print('wrote figures/fig_architecture.png')

@@ -84,6 +84,14 @@ CH1_BACKGROUND = [
     "aircraft returns a camera stream. None of this is documented by the "
     "manufacturer.",
 
+    "Published work on this family of aircraft is concerned with their "
+    "security rather than with building on them. Gordon et al. (2019) show "
+    "that a consumer Wi-Fi drone can be taken over because its access point "
+    "carries no password, and Schiller et al. (2023) reverse engineer a "
+    "manufacturer\u2019s link and report sixteen vulnerabilities in it. Both "
+    "establish that these protocols can be recovered; neither publishes an "
+    "interface a third party could fly an aircraft with.",
+
     "Several reverse-engineering notes for this drone family are published "
     "online. They disagree with one another on both the control port and the "
     "transport used for video, and their authors state that they never "
@@ -96,6 +104,13 @@ CH1_BACKGROUND = [
     "failed. Reading the manufacturer's own application succeeded: the "
     "constants were recovered from it and then checked against live traffic, "
     "which is the approach this project adopted and documented.",
+
+    "On the mechanical side, reviews of aerial manipulation (Saunders, "
+    "Saeedi and Li, 2024; Meng et al., 2022) describe grippers for aircraft "
+    "carrying their own flight stacks, and purpose-built mechanisms such as "
+    "that of Hingston et al. (2020) assume a platform whose commands the "
+    "designer controls. That assumption is exactly what the owner of a "
+    "low-cost aircraft does not have.",
 
     "The gap the project addresses is the absence of an open, verified "
     "control contract for an aircraft in this class, and the absence of any "
@@ -219,7 +234,7 @@ REQUIREMENTS = [
      'No analyzer issues beyond the pre-existing baseline; T-10'),
     ('NFR-03',
      'The frame encoder agrees with the published protocol exactly',
-     '100% of the shared test vectors reproduced, 0 mismatches; T-05'),
+     'Every published test vector reproduced, 0 mismatches; T-05'),
     ('NFR-04',
      'The trainer\u2019s control response matches the ground station\u2019s',
      'Trainer output encodes to the same wire values on the aircraft preset; '
@@ -230,35 +245,43 @@ REQUIREMENTS = [
 ]
 
 CH3_CONSTRAINTS = [
-    "Budget. The project had no funds for a purpose-built flight controller, "
-    "so a low-cost commercial quadcopter was used as the donor for both the "
-    "protocol work and the electronics. This decision shaped everything that "
-    "followed: the protocol had to be recovered rather than designed, and "
-    "the aircraft's limitations became the system's limitations.",
-
-    "No 3D printer. The replacement airframe was modelled parametrically and "
-    "checked in software, but no part of it has been printed. A 1:1 "
-    "cardboard mock-up was produced instead so the geometry could be handled "
-    "and demonstrated.",
-
-    "The donor board sends no telemetry. Over one capture session it "
-    "returned 422 replies, every one of them the same five bytes, with the "
-    "battery around half charge. No battery or altitude value is carried, so "
-    "the ground station deliberately shows no battery indicator rather than "
-    "a fabricated one.",
-
-    "The flags byte is full. Of the eight command bits in the control frame, "
-    "seven carry documented commands and the eighth already means something "
-    "on a sibling board. There is no room for gripper commands, which is why "
-    "the gripper could not simply be added to the existing frame.",
-
-    "Platform. The ground station targets Android. The aircraft's access "
-    "point offers no internet, so Android routes traffic away from it unless "
-    "the application pins its sockets to that network; this is a constraint "
-    "imposed by the platform rather than by the aircraft.",
-
-    "Time. The work was carried out over one semester, between 16 October "
-    "and 21 December 2026.",
+    ('Budget', [
+        "The project had no funds for a purpose-built flight controller, so a "
+        "low-cost commercial quadcopter was used as the donor for both the "
+        "protocol work and the electronics. This decision shaped everything "
+        "that followed: the protocol had to be recovered rather than "
+        "designed, and the aircraft\u2019s limitations became the system\u2019s "
+        "limitations.",
+    ]),
+    ('No 3D printer', [
+        "The replacement airframe was modelled parametrically and checked in "
+        "software, but no part of it has been printed. A 1:1 cardboard "
+        "mock-up was produced instead so the geometry could be handled and "
+        "demonstrated.",
+    ]),
+    ('No telemetry from the donor board', [
+        "Over one capture session the aircraft returned 422 replies, every "
+        "one of them the same five bytes, with the battery around half "
+        "charge. No battery or altitude value is carried, so the ground "
+        "station deliberately shows no battery indicator rather than a "
+        "fabricated one.",
+    ]),
+    ('No free command bits', [
+        "Of the eight command bits in the control frame, seven carry "
+        "documented commands and the eighth already means something on a "
+        "sibling board. There is no room for gripper commands, which is why "
+        "the gripper could not simply be added to the existing frame.",
+    ]),
+    ('Platform', [
+        "The ground station targets Android. The aircraft\u2019s access point "
+        "offers no internet, so Android routes traffic away from it unless "
+        "the application pins its sockets to that network; this is a "
+        "constraint imposed by the platform rather than by the aircraft.",
+    ]),
+    ('Time', [
+        "The work was carried out over one semester, between 16 October and "
+        "21 December 2026.",
+    ]),
 ]
 
 CH4_ARCHITECTURE = [
@@ -488,8 +511,8 @@ CH6_BUILD = [
 ]
 
 CH6_LOGIC = [
-    "The excerpt below is the encoder for the control frame the aircraft "
-    "accepts, from lib/protocol/e88_frame.dart in the ground station. It "
+    "The encoder for the control frame the aircraft accepts is reproduced in "
+    "Figure 6, from lib/protocol/e88_frame.dart in the ground station. It "
     "takes the four axis values and the command flags, computes the "
     "checksum over bytes 2 to 6 and returns the nine bytes that go onto the "
     "wire. It has no Flutter dependency, which is what allows it to be "
@@ -642,10 +665,12 @@ CH7_SUMMARY = [
     "Eleven tests were planned and eight were executed. Seven passed, none "
     "failed, one is blocked and three were not tested.",
 
-    "The principal measured outcomes are these. All 278 protocol test "
-    "vectors were reproduced by three independent implementations with no "
-    "mismatch, which is the evidence behind the claim that the contract is "
-    "verified rather than merely written down. A still captured through the "
+    "The principal measured outcomes are these. The 278 test vectors "
+    "published with the specification were reproduced by three independent "
+    "implementations with no mismatch. That is evidence that the three "
+    "implementations agree with the written contract on the cases those "
+    "vectors cover; it is not a claim that the specification describes "
+    "every board sold under this model name. A still captured through the "
     "application measured 320 x 240 pixels, matching the resolution the "
     "specification records for the camera, which confirms the video path end "
     "to end from the aircraft's sensor to a file on the phone. Static "
@@ -726,7 +751,7 @@ CH8_FINDINGS = [
     "life. The cost is that a pilot cannot see the charge; the benefit is "
     "that nothing on the display is invented. The same reasoning removed a "
     "signal-strength indicator that three protocol implementations had been "
-    "reporting as a constant 100%.",
+    "reporting as a fixed full-strength value whatever the link was doing.",
 
     "The evaluation has clear limits. Flight results rest on team "
     "observation without logs, so they establish that a control acted but "
@@ -801,22 +826,41 @@ CH9_FUTURE = [
 ]
 
 REFERENCES = [
-    "American Psychological Association. (2020). Publication manual of the "
-    "American Psychological Association (7th ed.). "
-    "https://doi.org/10.1037/0000165-000",
+    "Android Developers (2026) ConnectivityManager. Available at: "
+    "https://developer.android.com/reference/android/net/ConnectivityManager "
+    "(Accessed: 20 December 2026).",
 
-    "Android Developers. (n.d.). ConnectivityManager. Android API reference. "
-    "https://developer.android.com/reference/android/net/ConnectivityManager",
+    "Flutter (2026) Flutter documentation. Available at: "
+    "https://docs.flutter.dev/ (Accessed: 20 December 2026).",
 
-    "Flutter. (n.d.). Flutter documentation. "
-    "https://docs.flutter.dev/",
+    "Gordon, J., Kraj, V., Hwang, J.H. and Raja, A. (2019) \u2018A security "
+    "assessment for consumer WiFi drones\u2019, 2019 IEEE International "
+    "Conference on Industrial Internet (ICII). Orlando, FL, 11\u201312 November. "
+    "Piscataway, NJ: IEEE, pp. 1\u20135.",
 
-    "media_kit. (n.d.). media_kit [Dart package]. pub.dev. "
-    "https://pub.dev/packages/media_kit",
+    "Hingston, L., Mace, J., Buzzatto, J. and Liarokapis, M.V. (2020) "
+    "\u2018Reconfigurable, adaptive, lightweight grasping mechanisms for aerial "
+    "robotic platforms\u2019, 2020 IEEE International Symposium on Safety, "
+    "Security, and Rescue Robotics (SSRR). Abu Dhabi, 4\u20136 November. "
+    "Piscataway, NJ: IEEE. doi: 10.1109/SSRR50563.2020.9292581.",
 
-    "Schulzrinne, H., Rao, A., & Lanphier, R. (1998). Real time streaming "
-    "protocol (RTSP) (RFC 2326). Internet Engineering Task Force. "
-    "https://doi.org/10.17487/RFC2326",
+    "media_kit (2026) media_kit: a library for Flutter and Dart. Available "
+    "at: https://pub.dev/packages/media_kit (Accessed: 20 December 2026).",
+
+    "Meng, J., Buzzatto, J., Liu, Y. and Liarokapis, M. (2022) \u2018On aerial "
+    "robots with grasping and perching capabilities: a comprehensive "
+    "review\u2019, Frontiers in Robotics and AI, 8, article 739173. "
+    "doi: 10.3389/frobt.2021.739173.",
+
+    "Saunders, J., Saeedi, S. and Li, W. (2024) \u2018Autonomous aerial robotics "
+    "for package delivery: a technical review\u2019, Journal of Field Robotics, "
+    "41(1), pp. 3\u201349. doi: 10.1002/rob.22231.",
+
+    "Schiller, N., Chlosta, M., Schloegel, M., Bars, N., Eisenhofer, T., "
+    "Scharnowski, T., Domke, F., Sch\u00f6nherr, L. and Holz, T. (2023) \u2018Drone "
+    "security and the mysterious case of DJI\u2019s DroneID\u2019, Proceedings of the "
+    "Network and Distributed System Security Symposium (NDSS 2023). San "
+    "Diego, CA, 27 February \u2013 3 March. Reston, VA: Internet Society.",
 ]
 
 APPENDIX_A1 = [
@@ -920,16 +964,16 @@ EVIDENCE_LOG = [
 ]
 
 APPENDIX_B2 = [
-    "Figure 6 is the still captured through the application from the "
+    "Figure 7 is the still captured through the application from the "
     "aircraft\u2019s camera, reproduced at its original size. Its resolution is "
     "the evidence for T-04: 320 x 240 pixels is the camera resolution "
     "recorded in the protocol specification, which confirms that the image "
     "reaching the saved file comes from the aircraft and is not rescaled by "
     "the application.",
 
-    "Figure 7 is taken from the recording of the airframe being built and "
+    "Figure 8 is taken from the recording of the airframe being built and "
     "shows the cardboard structure before the donor electronics were fitted "
-    "(E-03). Figure 8 is taken from the recording of the flight trainer in "
+    "(E-03). Figure 9 is taken from the recording of the flight trainer in "
     "use and shows the Arduino stick controller driving it (E-06).",
 ]
 

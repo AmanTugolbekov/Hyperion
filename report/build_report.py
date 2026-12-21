@@ -60,16 +60,18 @@ FIGURES = [
         'links between them', 'fig_architecture.png', 14.0),
     (2, 'The modelled replacement airframe, exploded view',
         'fig_frame_exploded.png', 13.0),
-    (3, 'The cardboard airframe assembled with the donor aircraft\u2019s flight '
-        'board, motors and propellers', 'fig_assembly_bench.jpg', 9.5),
+    (3, 'The cardboard airframe fitted with the donor electronics',
+        'fig_assembly_bench.jpg', 8.6),
     (4, 'The ground station flight screen', 'fig_app_flight_screen.jpg', 15.0),
-    (5, 'The browser flight trainer', 'fig_simulator.jpg', 15.0),
-    (6, 'Still captured through the application from the aircraft camera, '
+    (5, 'The browser flight trainer', 'fig_simulator.jpg', 13.5),
+    (6, 'The control-frame encoder from the ground station',
+        'fig_code_listing.png', 14.0),
+    (7, 'Still captured through the application from the aircraft camera, '
         '320 x 240 px (T-04)', 'fig_camera_capture.jpg', 8.47),
-    (7, 'The cardboard airframe during construction, from the build '
-        'recording', 'fig_build_video_still.jpg', 7.0),
-    (8, 'The flight trainer driven by the Arduino stick controller, from the '
-        'demonstration recording', 'fig_sim_video_still.jpg', 7.0),
+    (8, 'The cardboard airframe during construction',
+        'fig_build_video_still.jpg', 7.0),
+    (9, 'The flight trainer driven by the Arduino stick controller',
+        'fig_sim_video_still.jpg', 7.0),
 ]
 
 TABLES = [
@@ -119,7 +121,9 @@ def bullets(doc, items):
         p.add_run('\u2013\u2003' + item)
 
 
-def figure(doc, number, page_pos=None):
+def figure(doc, number, keep_with_next=False):
+    """Picture then centred caption. keep_with_next holds the next figure on
+    the same page, so a pair is never split across a page break."""
     num, caption, filename, width = next(f for f in FIGURES if f[0] == number)
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -130,15 +134,12 @@ def figure(doc, number, page_pos=None):
     p.add_run().add_picture(os.path.join(FIG, filename), width=Cm(width))
     cap = doc.add_paragraph(style='RCaption')
     cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    cap.paragraph_format.keep_with_next = keep_with_next
     cap.add_run(f'Figure {num}. {caption}')
 
 
-def table_caption(doc, number):
-    num, caption = next(t for t in TABLES if t[0] == number)
-    doc.add_paragraph(f'Table {num}. {caption}', style='RTableCaption')
-
-
-def table(doc, header, rows, widths):
+def table(doc, number, header, rows, widths):
+    """The table, then its centred caption underneath."""
     t = doc.add_table(rows=1, cols=len(header))
     for cell, text in zip(t.rows[0].cells, header):
         cell.paragraphs[0].add_run(text)
@@ -147,6 +148,15 @@ def table(doc, header, rows, widths):
         for cell, text in zip(cells, row):
             cell.paragraphs[0].add_run(str(text))
     S.style_table(t, widths)
+    # The caption sits under the table, so the last row has to hold on to it;
+    # otherwise a page break can leave the caption stranded on its own.
+    for cell in t.rows[-1].cells:
+        for cell_para in cell.paragraphs:
+            cell_para.paragraph_format.keep_with_next = True
+    num, caption = next(x for x in TABLES if x[0] == number)
+    cap = doc.add_paragraph(style='RTableCaption')
+    cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    cap.add_run(f'Table {num}. {caption}')
     doc.add_paragraph(style='RBody')
     return t
 
@@ -281,9 +291,10 @@ def build():
     para(doc,
          'The problem was broken into six objectives, each with a criterion '
          'fixed before testing and a test that establishes whether it was '
-         'reached. Chapter 8 assesses each against its criterion.')
-    table_caption(doc, 1)
-    table(doc, ['ID', 'Objective', 'Acceptance criterion', 'Test'],
+         'reached. Chapter 8 assesses each against its criterion. The six '
+         'objectives, their criteria and the tests that apply them are set '
+         'out in Table 1.')
+    table(doc, 1, ['ID', 'Objective', 'Acceptance criterion', 'Test'],
           C.OBJECTIVES, [1.3, 4.9, 7.4, 2.4])
     h2(doc, '2.3 Scope, Assumptions and Limitations')
     body(doc, C.CH2_SCOPE)
@@ -294,12 +305,17 @@ def build():
     para(doc,
          'Requirements FR-01 to FR-07 are functional and NFR-01 to NFR-05 '
          'are non-functional. Each carries the measure used to decide whether '
-         'it was satisfied and the test that applied it.')
-    table_caption(doc, 2)
-    table(doc, ['ID', 'Requirement', 'Measure and test'],
-          C.REQUIREMENTS, [1.5, 7.3, 7.2])
+         'it was satisfied and the test that applied it, as listed in '
+         'Table 2.')
+    table(doc, 2, ['ID', 'Requirement', 'Measure and test'],
+          C.REQUIREMENTS, [1.7, 7.1, 7.2])
     h2(doc, '3.2 Constraints')
-    body(doc, C.CH3_CONSTRAINTS)
+    para(doc,
+         'Six constraints shaped the project. Each is stated below with what '
+         'it ruled out.')
+    for i, (title, paragraphs) in enumerate(C.CH3_CONSTRAINTS, start=1):
+        h3(doc, f'3.2.{i} {title}')
+        body(doc, paragraphs)
 
     # 4
     h1(doc, '4. System Design')
@@ -308,11 +324,11 @@ def build():
     figure(doc, 1)
     h2(doc, '4.2 Hardware Design')
     body(doc, C.CH4_HARDWARE)
-    figure(doc, 2)
+    figure(doc, 2, keep_with_next=True)
     figure(doc, 3)
     h2(doc, '4.3 Software Design')
     body(doc, C.CH4_SOFTWARE)
-    figure(doc, 4)
+    figure(doc, 4, keep_with_next=True)
     figure(doc, 5)
 
     # 5
@@ -320,10 +336,9 @@ def build():
     h2(doc, '5.1 Development Log')
     para(doc,
          'The log below records the dated milestones of the project, the '
-         'observation each produced and the decision taken from it. Evidence '
-         'identifiers refer to Appendix B.1.')
-    table_caption(doc, 3)
-    table(doc, ['Date', 'Milestone', 'Observation', 'Decision'],
+         'observation each produced and the decision taken from it, as '
+         'recorded in Table 3. Evidence identifiers refer to Appendix B.1.')
+    table(doc, 3, ['Date', 'Milestone', 'Observation', 'Decision'],
           C.DEV_LOG, [2.3, 4.4, 4.6, 4.7])
     h2(doc, '5.2 Prototype Versions')
     body(doc, C.CH5_PROTOTYPE)
@@ -336,10 +351,7 @@ def build():
     body(doc, C.CH6_BUILD)
     h2(doc, '6.3 Core Logic')
     body(doc, C.CH6_LOGIC)
-    lines = C.CODE_LISTING.split('\n')
-    for i, line in enumerate(lines):
-        style = 'RCodeLast' if i == len(lines) - 1 else 'RCode'
-        doc.add_paragraph(line, style=style)
+    figure(doc, 6)
     body(doc, C.CH6_LOGIC_AFTER)
 
     # 7
@@ -347,12 +359,18 @@ def build():
     h2(doc, '7.1 Test Setup')
     body(doc, C.CH7_SETUP)
     h2(doc, '7.2 Test Plan')
-    table_caption(doc, 4)
-    table(doc, ['ID', 'Requirement', 'Procedure', 'Expected result'],
+    para(doc,
+         'Eleven tests were planned, one or more for each requirement. The '
+         'procedure and the expected result of each are given in Table 4.')
+    table(doc, 4, ['ID', 'Requirement', 'Procedure', 'Expected result'],
           C.TEST_PLAN, [1.3, 2.8, 5.8, 6.1])
     h2(doc, '7.3 Test Results')
-    table_caption(doc, 5)
-    table(doc, ['ID', 'Observed result', 'Evidence', 'Verdict'],
+    para(doc,
+         'What each test produced is recorded in Table 5, against the '
+         'expected result stated for it in Table 4. A verdict of Not tested '
+         'means the test was never run; Blocked means it cannot be run until '
+         'something that does not yet exist is built.')
+    table(doc, 5, ['ID', 'Observed result', 'Evidence', 'Verdict'],
           C.TEST_RESULTS, [1.3, 9.9, 2.1, 2.7])
     h2(doc, '7.4 Summary of Results')
     body(doc, C.CH7_SUMMARY)
@@ -381,8 +399,8 @@ def build():
     h1(doc, 'Appendix A. Source Code and Reproduction')
     h2(doc, 'A.1 Repositories and Versions')
     body(doc, C.APPENDIX_A1)
-    table_caption(doc, 6)
-    table(doc, ['Component', 'Repository', 'Commit', 'Key files'],
+    para(doc, 'They are listed in Table 6.')
+    table(doc, 6, ['Component', 'Repository', 'Commit', 'Key files'],
           C.SOURCE_TABLE, [3.6, 5.6, 1.8, 5.0])
     h2(doc, 'A.2 Installation and Reproduction')
     body(doc, C.APPENDIX_A2_INTRO)
@@ -400,16 +418,16 @@ def build():
     h2(doc, 'B.1 Evidence Log')
     para(doc,
          'Each record below is referred to by its identifier in Table 3 and '
-         'Table 5. Where no record was kept, the test is reported as not '
-         'tested rather than inferred.')
-    table_caption(doc, 7)
-    table(doc, ['ID', 'Supports', 'Location', 'What it records'],
+         'Table 5, and all of them are collected in Table 7. Where no record '
+         'was kept, the test is reported as not tested rather than '
+         'inferred.')
+    table(doc, 7, ['ID', 'Supports', 'Location', 'What it records'],
           C.EVIDENCE_LOG, [1.3, 2.6, 5.1, 7.0])
     h2(doc, 'B.2 Figures')
     body(doc, C.APPENDIX_B2)
-    figure(doc, 6)
     figure(doc, 7)
-    figure(doc, 8)
+    figure(doc, 8, keep_with_next=True)
+    figure(doc, 9)
 
     doc.save(OUT)
     return OUT

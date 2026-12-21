@@ -115,7 +115,9 @@ def build_document():
 
     table_caption = add('RTableCaption')
     _set_style_font(table_caption, BODY_FONT, 10.5, italic=True)
-    _set_paragraph_format(table_caption, before=6, after=6, keep_with_next=True)
+    # The caption sits under its table, so it must not drag the next
+    # paragraph onto its page.
+    _set_paragraph_format(table_caption, before=4, after=10)
 
     code = add('RCode')
     _set_style_font(code, CODE_FONT, 10)
