@@ -327,6 +327,23 @@ CH4_HARDWARE = [
     "model and is a trap for any client that selects its protocol by network "
     "name.",
 
+    "Two different ranges are quoted for aircraft of this family, and only "
+    "one of them bears on this project. The longer figure belongs to the "
+    "radio in the handset that ships with the aircraft, which this system "
+    "does not use at all. Everything here travels over the aircraft\u2019s own "
+    "Wi-Fi: the control frames, the video and the replies. Sellers put that "
+    "Wi-Fi link at 30 to 50 m for live video, some list 100 m, and at least "
+    "one advertises 1 km; the instruction manual gives 40 to 50 m (KBDFA, "
+    "no date).",
+
+    "These figures disagree by more than a factor of twenty, none states "
+    "the conditions it was obtained under, and none comes from a source "
+    "that can be held to it. That is the same problem the protocol work ran "
+    "into, in a different place. They are recorded here as what is claimed, "
+    "not as a property of the aircraft: the range of this system was not "
+    "measured, and T-07 reports that rather than adopting one of these "
+    "numbers.",
+
     "A replacement airframe for the same aircraft was designed so that the "
     "team would control the structure a gripper must mount to. Every "
     "dimension was measured on the donor with calipers rather than "
@@ -647,8 +664,11 @@ TEST_RESULTS = [
      'position through unchanged, and its encoded output matches the shared '
      'vectors.',
      'E-05', 'Pass'),
-    ('T-07', 'Not performed. No range measurement was made.', '-',
-     'Not tested'),
+    ('T-07',
+     'Not performed. No range measurement was made. Published figures for '
+     'this model disagree by more than a factor of twenty (section 4.2) and '
+     'cannot stand in for one.',
+     '-', 'Not tested'),
     ('T-08',
      'Not performed. The airframe was assembled with the donor electronics '
      'but has not been flown.',
@@ -784,7 +804,8 @@ CH8_FINDINGS = [
     "they found as counts, under stated conditions; nothing here is counted "
     "that way except the protocol checks. Latency was judged by eye. The "
     "control range was never measured, which matters because the intended "
-    "task is transport over a distance and no distance was established. All "
+    "task is transport over a distance and no distance was established, and "
+    "the published figures for this aircraft are too inconsistent to borrow. All "
     "flying was done indoors with one aircraft and one phone model, so "
     "nothing here speaks to other boards, other phones, wind or interference.",
 
@@ -869,6 +890,10 @@ REFERENCES = [
     "robotic platforms\u2019, 2020 IEEE International Symposium on Safety, "
     "Security, and Rescue Robotics (SSRR). Abu Dhabi, 4\u20136 November. "
     "Piscataway, NJ: IEEE. doi: 10.1109/SSRR50563.2020.9292581.",
+
+    "KBDFA (no date) E88 Pro WiFi FPV drone instruction manual. Available "
+    "at: https://manuals.plus/kbdfa/e88-pro-wifi-fpv-drone-manual "
+    "(Accessed: 21 December 2026).",
 
     "media_kit (2026) media_kit: a library for Flutter and Dart. Available "
     "at: https://pub.dev/packages/media_kit (Accessed: 20 December 2026).",
