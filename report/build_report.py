@@ -57,7 +57,7 @@ TOC = [
 
 FIGURES = [
     (1, 'System architecture: the ground station, the aircraft and the three '
-        'links between them', 'fig_architecture.png', 14.0),
+        'links between them', 'fig_architecture.png', 13.0),
     (2, 'The modelled replacement airframe, exploded view',
         'fig_frame_exploded.png', 13.0),
     (3, 'The cardboard airframe fitted with the donor electronics',
