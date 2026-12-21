@@ -94,7 +94,7 @@ def pages():
 # --- small helpers ---------------------------------------------------------
 
 def para(doc, text, style='RBody'):
-    return doc.add_paragraph(text, style=style)
+    return doc.add_paragraph(S.plain(text), style=style)
 
 
 def body(doc, paragraphs):
@@ -104,21 +104,21 @@ def body(doc, paragraphs):
 
 def h1(doc, text, first=False):
     return doc.add_paragraph(
-        text, style='RHeading1NoBreak' if first else 'RHeading1')
+        S.plain(text), style='RHeading1NoBreak' if first else 'RHeading1')
 
 
 def h2(doc, text):
-    return doc.add_paragraph(text, style='RHeading2')
+    return doc.add_paragraph(S.plain(text), style='RHeading2')
 
 
 def h3(doc, text):
-    return doc.add_paragraph(text, style='RHeading3')
+    return doc.add_paragraph(S.plain(text), style='RHeading3')
 
 
 def bullets(doc, items):
     for item in items:
         p = doc.add_paragraph(style='RList')
-        p.add_run('\u2013\u2003' + item)
+        p.add_run(S.plain('- ' + item))
 
 
 def figure(doc, number, keep_with_next=False):
@@ -135,18 +135,18 @@ def figure(doc, number, keep_with_next=False):
     cap = doc.add_paragraph(style='RCaption')
     cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
     cap.paragraph_format.keep_with_next = keep_with_next
-    cap.add_run(f'Figure {num}. {caption}')
+    cap.add_run(S.plain(f'Figure {num}. {caption}'))
 
 
 def table(doc, number, header, rows, widths):
     """The table, then its centred caption underneath."""
     t = doc.add_table(rows=1, cols=len(header))
     for cell, text in zip(t.rows[0].cells, header):
-        cell.paragraphs[0].add_run(text)
+        cell.paragraphs[0].add_run(S.plain(text))
     for row in rows:
         cells = t.add_row().cells
         for cell, text in zip(cells, row):
-            cell.paragraphs[0].add_run(str(text))
+            cell.paragraphs[0].add_run(S.plain(str(text)))
     S.style_table(t, widths)
     # The caption sits under the table, so the last row has to hold on to it;
     # otherwise a page break can leave the caption stranded on its own.
@@ -156,7 +156,7 @@ def table(doc, number, header, rows, widths):
     num, caption = next(x for x in TABLES if x[0] == number)
     cap = doc.add_paragraph(style='RTableCaption')
     cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    cap.add_run(f'Table {num}. {caption}')
+    cap.add_run(S.plain(f'Table {num}. {caption}'))
     doc.add_paragraph(style='RBody')
     return t
 
@@ -177,8 +177,8 @@ def cover(doc):
     spacer.paragraph_format.space_after = Pt(36)
 
     doc.add_paragraph('PROJECT REPORT', style='RCoverLabel')
-    doc.add_paragraph(C.COVER['title'], style='RCoverTitle')
-    sub = doc.add_paragraph(C.COVER['subtitle'], style='RCoverDetail')
+    doc.add_paragraph(S.plain(C.COVER['title']), style='RCoverTitle')
+    sub = doc.add_paragraph(S.plain(C.COVER['subtitle']), style='RCoverDetail')
     sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
     sub.paragraph_format.space_after = Pt(36)
 
@@ -190,10 +190,10 @@ def cover(doc):
     for label, value in rows:
         p = doc.add_paragraph(style='RCoverDetail')
         p.add_run(f'{label}: ').bold = True
-        p.add_run(value)
+        p.add_run(S.plain(value))
     for member in C.COVER['members'][1:]:
         p = doc.add_paragraph(style='RCoverDetail')
-        p.add_run(member)
+        p.add_run(S.plain(member))
 
     for label, value in [('Instructor', C.COVER['instructor']),
                          ('Class', C.COVER['class_group']),
@@ -201,7 +201,7 @@ def cover(doc):
                          ('Date', C.COVER['date'])]:
         p = doc.add_paragraph(style='RCoverDetail')
         p.add_run(f'{label}: ').bold = True
-        p.add_run(value)
+        p.add_run(S.plain(value))
 
 
 def toc(doc, page_map):
@@ -214,7 +214,7 @@ def toc(doc, page_map):
         stops = p.paragraph_format.tab_stops
         stops.add_tab_stop(width, WD_TAB_ALIGNMENT.RIGHT,
                            leader_from_string('dot'))
-        run = p.add_run(text)
+        run = p.add_run(S.plain(text))
         run.bold = (level == 1)
         p.add_run('\t' + str(page_map.get(text, '')))
 
@@ -233,7 +233,7 @@ def list_of_figures(doc, page_map):
         p = doc.add_paragraph(style='RToc')
         p.paragraph_format.tab_stops.add_tab_stop(
             width, WD_TAB_ALIGNMENT.RIGHT, leader_from_string('dot'))
-        p.add_run(f'Figure {num}. {caption}')
+        p.add_run(S.plain(f'Figure {num}. {caption}'))
         p.add_run('\t' + str(page_map.get(f'Figure {num}', '')))
 
     h1(doc, 'List of Tables')
@@ -241,7 +241,7 @@ def list_of_figures(doc, page_map):
         p = doc.add_paragraph(style='RToc')
         p.paragraph_format.tab_stops.add_tab_stop(
             width, WD_TAB_ALIGNMENT.RIGHT, leader_from_string('dot'))
-        p.add_run(f'Table {num}. {caption}')
+        p.add_run(S.plain(f'Table {num}. {caption}'))
         p.add_run('\t' + str(page_map.get(f'Table {num}', '')))
 
 
@@ -249,8 +249,7 @@ def list_of_figures(doc, page_map):
 
 def build():
     doc = S.build_document()
-    S.add_header_footer(doc, 'Hyperion \u2014 Project Report',
-                        C.COVER['team_id'])
+    S.add_header_footer(doc, 'Hyperion Project Report', C.COVER['team_id'])
     page_map = pages()
 
     cover(doc)
@@ -259,9 +258,9 @@ def build():
     para(doc, C.ABSTRACT)
     p = doc.add_paragraph(style='RBody')
     p.add_run('Keywords: ').bold = True
-    p.add_run('drone, Wi-Fi control protocol, reverse engineering, Flutter, '
+    p.add_run(S.plain('drone, Wi-Fi control protocol, reverse engineering, Flutter, '
               'ground station, protocol conformance testing, parametric '
-              'airframe design.')
+              'airframe design.'))
 
     toc(doc, page_map)
     list_of_figures(doc, page_map)
@@ -392,7 +391,7 @@ def build():
     # References
     h1(doc, 'References')
     for ref in C.REFERENCES:
-        doc.add_paragraph(ref, style='RReference')
+        doc.add_paragraph(S.plain(ref), style='RReference')
 
     # Appendix A
     h1(doc, 'Appendix A. Source Code and Reproduction')
@@ -409,7 +408,7 @@ def build():
     h2(doc, 'A.3 Demonstration Links')
     for label, url in C.DEMO_LINKS:
         p = doc.add_paragraph(style='RList')
-        p.add_run('\u2013\u2003' + label + ': ')
+        p.add_run(S.plain('- ' + label + ': '))
         p.add_run(url)
 
     # Appendix B

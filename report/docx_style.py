@@ -21,6 +21,26 @@ BLACK = RGBColor(0, 0, 0)
 
 LINE_SPACING = 1.2
 
+# Typographic characters are normalised to plain ASCII on the way into the
+# document, so the report uses only straight quotes and hyphens. The one
+# exception is a letter that belongs to a person's name: "Schonherr" would be
+# a misspelling, not a formatting choice.
+PLAIN = {
+    '\u2018': "'", '\u2019': "'",
+    '\u201c': '"', '\u201d': '"',
+    '\u2013': '-', '\u2014': '-', '\u2212': '-',
+    '\u2026': '...', '\u2003': ' ', '\u2002': ' ', '\u00a0': ' ',
+}
+
+
+def plain(text):
+    """Returns the text with typographic characters replaced by ASCII."""
+    if not isinstance(text, str):
+        return text
+    for fancy, flat in PLAIN.items():
+        text = text.replace(fancy, flat)
+    return text
+
 
 def _set_style_font(style, name, size, bold=False, italic=False, color=BLACK):
     font = style.font
