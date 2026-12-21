@@ -1,4 +1,9 @@
-"""Draws Figure 1, the system architecture, for the project report."""
+"""Draws Figure 1, the system architecture, for the project report.
+
+The figure is placed 14 cm wide in the report, so it is drawn at close to
+that width: scaling a wide drawing down to fit the page is what made the
+earlier version hard to read.
+"""
 
 import matplotlib
 matplotlib.use('Agg')
@@ -7,73 +12,103 @@ from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 
 NAVY = '#001F5B'
 CRIMSON = '#C70017'
-GREY = '#5A5A5A'
+GREY = '#4A4A4A'
 LIGHT = '#F2F4F8'
 
-fig, ax = plt.subplots(figsize=(9.2, 5.0), dpi=400)
+TITLE_PT = 11.5
+BODY_PT = 9.2
+LABEL_PT = 8.8
+
+fig, ax = plt.subplots(figsize=(7.6, 5.2), dpi=400)
 ax.set_xlim(0, 100)
-ax.set_ylim(-1, 56)
+ax.set_ylim(-1, 67)
 ax.axis('off')
 
 
-def box(x, y, w, h, title, lines, edge=NAVY, face='white', lw=1.4):
+# Every label drawn inside a box is remembered with that box, so the fit can
+# be checked once the figure has been laid out.
+BOXED = []
+
+
+def box(x, y, w, h, title, lines, edge=NAVY, face='white', lw=1.6):
     ax.add_patch(FancyBboxPatch(
         (x, y), w, h, boxstyle='round,pad=0.5,rounding_size=1.2',
         linewidth=lw, edgecolor=edge, facecolor=face))
-    ax.text(x + w / 2, y + h - 3.4, title, ha='center', va='top',
-            fontsize=10.5, fontweight='bold', color=edge, family='serif')
+    BOXED.append((x, x + w, ax.text(
+        x + w / 2, y + h - 2.6, title, ha='center', va='top',
+        fontsize=TITLE_PT, fontweight='bold', color=edge, family='serif')))
     for i, line in enumerate(lines):
-        ax.text(x + w / 2, y + h - 7.6 - i * 3.5, line, ha='center', va='top',
-                fontsize=8.6, color='#222222', family='serif')
+        BOXED.append((x, x + w, ax.text(
+            x + w / 2, y + h - 7.4 - i * 3.9, line, ha='center', va='top',
+            fontsize=BODY_PT, color='#1A1A1A', family='serif')))
 
 
-def arrow(x1, y1, x2, y2, label, color=NAVY, offset=1.6, style='-|>'):
+def arrow(x1, y1, x2, y2, label, color=NAVY):
     ax.add_patch(FancyArrowPatch(
-        (x1, y1), (x2, y2), arrowstyle=style, mutation_scale=12,
-        linewidth=1.2, color=color, shrinkA=0, shrinkB=0))
-    ax.text((x1 + x2) / 2, (y1 + y2) / 2 + offset, label, ha='center',
-            va='bottom', fontsize=8.2, color=color, family='serif')
+        (x1, y1), (x2, y2), arrowstyle='-|>', mutation_scale=13,
+        linewidth=1.3, color=color, shrinkA=0, shrinkB=0))
+    ax.text((x1 + x2) / 2, (y1 + y2) / 2 + 1.4, label, ha='center',
+            va='bottom', fontsize=LABEL_PT, color=color, family='serif')
 
 
-# Ground station and aircraft.
-box(3, 26, 30, 26, 'Ground station',
+# The two sides.
+box(2, 37, 29, 26, 'Ground station',
     ['Android phone, Flutter', 'sticks and buttons',
      'FPV video, still capture', 'link watchdog'])
-box(67, 26, 30, 26, 'Aircraft',
+box(69, 37, 29, 26, 'Aircraft',
     ['E88 Pro quadcopter', 'flight control board', 'camera',
-     'gripper — not built'], edge=GREY)
+     'gripper: not built'], edge=GREY)
 
 # The three links between them.
-arrow(33, 46, 67, 46, 'control frames, UDP 7099, 25 Hz')
-arrow(67, 38, 33, 38, 'RTSP / MJPEG video, TCP 7070', color=GREY)
-arrow(67, 30, 33, 30, 'status reply, UDP — liveness only', color=GREY)
+arrow(31, 57, 69, 57, 'control frames, UDP 7099, 25 Hz')
+arrow(69, 49, 31, 49, 'RTSP / MJPEG video, TCP 7070', color=GREY)
+arrow(69, 41, 31, 41, 'status reply, UDP: liveness only', color=GREY)
 
-# The contract that binds the two sides.
-box(27, 8, 46, 13, 'Protocol contract  ·  docs/PROTOCOL.md v1.0',
-    ['reference codec + vectors.json',
+# The contract both sides are tested against. The title is kept short and
+# the file name moved into the body, so nothing can run past the border.
+box(17, 14, 66, 18, 'Protocol contract',
+    ['docs/PROTOCOL.md v1.0',
+     'reference codec and vectors.json',
      'both sides test against the same vectors'],
     edge=CRIMSON, face=LIGHT)
 
-ax.add_patch(FancyArrowPatch((18, 26), (18, 14.5), arrowstyle='-',
-                             linewidth=1.0, color=CRIMSON, linestyle=(0, (4, 3))))
-ax.add_patch(FancyArrowPatch((18, 14.5), (27, 14.5), arrowstyle='-|>',
-                             mutation_scale=11, linewidth=1.0, color=CRIMSON,
-                             linestyle=(0, (4, 3))))
-ax.add_patch(FancyArrowPatch((82, 26), (82, 14.5), arrowstyle='-',
-                             linewidth=1.0, color=CRIMSON, linestyle=(0, (4, 3))))
-ax.add_patch(FancyArrowPatch((82, 14.5), (73, 14.5), arrowstyle='-|>',
-                             mutation_scale=11, linewidth=1.0, color=CRIMSON,
-                             linestyle=(0, (4, 3))))
+DASH = (0, (4, 3))
+for x_side, x_in in ((14, 17), (86, 83)):
+    ax.add_patch(FancyArrowPatch((x_side, 37), (x_side, 23.0),
+                                 arrowstyle='-', linewidth=1.1,
+                                 color=CRIMSON, linestyle=DASH))
+    ax.add_patch(FancyArrowPatch((x_side, 23.0), (x_in, 23.0),
+                                 arrowstyle='-|>', mutation_scale=12,
+                                 linewidth=1.1, color=CRIMSON,
+                                 linestyle=DASH))
 
-# The trainer stands apart: it never talks to the aircraft.
+# The trainer stands apart: it never talks to an aircraft.
 ax.add_patch(FancyBboxPatch(
-    (3, 0.0), 28, 7.0, boxstyle='round,pad=0.5,rounding_size=1.2',
-    linewidth=1.0, edgecolor=GREY, facecolor='white'))
-ax.text(17, 3.5, 'Flight trainer (browser)', ha='center', va='center',
-        fontsize=10.0, fontweight='bold', color=GREY, family='serif')
-ax.text(33, 3.5, 'separate: trains the pilot, never connected to the aircraft',
-        ha='left', va='center', fontsize=8.2, color=GREY, family='serif',
-        style='italic')
+    (2, 0.0), 96, 9.0, boxstyle='round,pad=0.5,rounding_size=1.2',
+    linewidth=1.1, edgecolor=GREY, facecolor='white'))
+ax.text(50, 6.5, 'Flight trainer (browser)', ha='center', va='center',
+        fontsize=BODY_PT + 0.6, fontweight='bold', color=GREY, family='serif')
+ax.text(50, 2.4, 'separate: trains the pilot, never connected to an aircraft',
+        ha='center', va='center', fontsize=BODY_PT, color=GREY,
+        family='serif', style='italic')
+
+# Every label is measured against the drawing area before the file is
+# written, because text that overruns its box is only visible by eye once the
+# figure is already in the report.
+fig.canvas.draw()
+inv = ax.transData.inverted()
+overflow = []
+limits = {id(t): (left + 1.5, right - 1.5) for left, right, t in BOXED}
+for text in ax.texts:
+    bb = text.get_window_extent(fig.canvas.get_renderer())
+    (x0, _y0), (x1, _y1) = inv.transform([(bb.x0, bb.y0), (bb.x1, bb.y1)])
+    low, high = limits.get(id(text), (0.5, 99.5))
+    if x0 < low or x1 > high:
+        overflow.append((text.get_text(), round(x0, 1), round(x1, 1)))
+if overflow:
+    for label, x0, x1 in overflow:
+        print(f'OVERFLOW  {x0}..{x1}  {label!r}')
+    raise SystemExit('figure not written: text runs outside the drawing area')
 
 fig.savefig('figures/fig_architecture.png', bbox_inches='tight', dpi=400,
             facecolor='white')
