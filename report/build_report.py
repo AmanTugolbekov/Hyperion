@@ -193,7 +193,6 @@ def cover(doc):
         p.add_run(value)
     for member in C.COVER['members'][1:]:
         p = doc.add_paragraph(style='RCoverDetail')
-        p.paragraph_format.left_indent = Cm(3.4)
         p.add_run(member)
 
     for label, value in [('Instructor', C.COVER['instructor']),
