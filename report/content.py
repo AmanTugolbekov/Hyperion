@@ -21,8 +21,8 @@ COVER = {
     ],
     'instructor': 'Nurbekov Mirlan',
     'class_group': 'CSC-24',
-    'date': '21 December 2026',
-    'semester': 'Second semester, 3rd year, 2026-2027',
+    'date': '25 December 2026',
+    'semester': 'First semester, 3rd year, 2026-2027',
 }
 
 ABSTRACT = (

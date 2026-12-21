@@ -182,16 +182,17 @@ def cover(doc):
     sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
     sub.paragraph_format.space_after = Pt(36)
 
-    rows = [
-        ('Team', C.COVER['team_name']),
-        ('Team ID', C.COVER['team_id']),
-        ('Team members', C.COVER['members'][0]),
-    ]
-    for label, value in rows:
+    for label, value in [('Team', C.COVER['team_name']),
+                         ('Team ID', C.COVER['team_id'])]:
         p = doc.add_paragraph(style='RCoverDetail')
         p.add_run(f'{label}: ').bold = True
         p.add_run(S.plain(value))
-    for member in C.COVER['members'][1:]:
+
+    # The members go in a single column under their own label, so no name
+    # sits on the label line.
+    p = doc.add_paragraph(style='RCoverDetail')
+    p.add_run('Team members:').bold = True
+    for member in C.COVER['members']:
         p = doc.add_paragraph(style='RCoverDetail')
         p.add_run(S.plain(member))
 
