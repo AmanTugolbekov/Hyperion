@@ -1,0 +1,6 @@
+# The figures are the team's own photographs, including people's faces, and
+# the built report carries them. This repository is public, so the images and
+# the output files stay out of it; keep them with the report sources locally.
+figures/
+*.docx
+*.pdf
